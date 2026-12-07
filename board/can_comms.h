@@ -95,6 +95,9 @@ void comms_can_write(const uint8_t *data, uint32_t len) {
 
       // send out
       (void)memcpy((uint8_t*)&to_push, can_write_buffer.data, can_write_buffer.ptr);
+      #ifdef ADAS_HOLD_ENABLED
+      adas_hold_host_tx(&to_push);
+      #endif
       can_send(&to_push, to_push.bus, false);
 
       // reset overflow buffer
@@ -116,6 +119,9 @@ void comms_can_write(const uint8_t *data, uint32_t len) {
     if ((pos + pckt_len) <= len) {
       CANPacket_t to_push = {0};
       (void)memcpy((uint8_t*)&to_push, &data[pos], pckt_len);
+      #ifdef ADAS_HOLD_ENABLED
+      adas_hold_host_tx(&to_push);
+      #endif
       can_send(&to_push, to_push.bus, false);
       pos += pckt_len;
     } else {

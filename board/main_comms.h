@@ -400,6 +400,25 @@ int comms_control_handler(ControlPacket_t *req, uint8_t *resp) {
         mpu_safety_close();
         break;
       }
+    // **** 0x9a-0x9f: fork, Ioniq 6 ADAS DRV hold through a comma reboot (adas_hold.h)
+    case 0x9a:
+      adas_hold_clear();
+      break;
+    case 0x9b:
+      (void)adas_hold_set_header(req->param1, req->param2);
+      break;
+    case 0x9c:
+      (void)adas_hold_set_period(req->param1, req->param2);
+      break;
+    case 0x9d:
+      (void)adas_hold_set_data(req->param1, req->param2);
+      break;
+    case 0x9e:
+      (void)adas_hold_arm(req->param1);
+      break;
+    case 0x9f:
+      resp_len = (unsigned int)adas_hold_status(resp);
+      break;
     // **** 0xf6: set siren enabled
     case 0xf6:
       siren_enabled = (req->param1 != 0U);

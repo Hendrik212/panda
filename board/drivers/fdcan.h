@@ -243,6 +243,10 @@ static void can_rx(uint8_t can_number) {
   if ((ir_reg & (FDCAN_IR_PED | FDCAN_IR_PEA | FDCAN_IR_EP | FDCAN_IR_BO | FDCAN_IR_RF0L)) != 0U) {
     update_can_health_pkt(can_number, ir_reg);
   }
+
+  #ifdef ADAS_HOLD_ENABLED
+  adas_hold_service();
+  #endif
 }
 
 static void FDCAN1_IT0_IRQ_Handler(void) { can_rx(0); }

@@ -25,5 +25,9 @@ can_ring *tx1_q = &can_tx1_q;
 can_ring *tx2_q = &can_tx2_q;
 can_ring *tx3_q = &can_tx3_q;
 
+// fork: Ioniq 6 ADAS DRV hold (board/adas_hold.h), before can_comms.h which reports host frames to it
+#include "adas_hold.h"
+
 #include "comms_definitions.h"
 #include "can_comms.h"
+void adas_hold_test_set_time(uint32_t us) { MICROSECOND_TIMER->CNT = us; }

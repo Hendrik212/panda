@@ -66,6 +66,18 @@ for name, argtypes, restype in (
   ("comms_can_write", [ctypes.c_char_p, ctypes.c_uint32], None),
   ("comms_can_reset", [], None),
   ("can_slots_empty", [ctypes.POINTER(CANRing)], ctypes.c_uint32),
+  ("safety_param_sp", [ctypes.c_uint16], None),
+  ("adas_hold_clear", [], None),
+  ("adas_hold_set_header", [ctypes.c_uint16, ctypes.c_uint16], ctypes.c_bool),
+  ("adas_hold_set_period", [ctypes.c_uint16, ctypes.c_uint16], ctypes.c_bool),
+  ("adas_hold_set_data", [ctypes.c_uint16, ctypes.c_uint16], ctypes.c_bool),
+  ("adas_hold_arm", [ctypes.c_uint16], ctypes.c_bool),
+  ("adas_hold_status", [ctypes.POINTER(ctypes.c_uint8)], ctypes.c_int),
+  ("adas_hold_keep", [ctypes.c_bool, ctypes.c_bool], ctypes.c_bool),
+  ("adas_hold_tick", [ctypes.c_bool, ctypes.c_bool], None),
+  ("adas_hold_host_tx", [ctypes.POINTER(CANPacket)], None),
+  ("adas_hold_service", [], None),
+  ("adas_hold_test_set_time", [ctypes.c_uint32], None),
 ):
   func = getattr(libpanda, name)
   func.argtypes = argtypes

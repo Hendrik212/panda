@@ -16,6 +16,8 @@
 
 #include "board/drivers/can_common.h"
 
+#include "board/adas_hold.h"
+
 #include "board/drivers/fdcan.h"
 
 #include "board/sys/power_saving.h"
@@ -198,7 +200,18 @@ static void tick_handler(void) {
 
       if (!heartbeat_disabled) {
         // if the heartbeat has been gone for a while, go to SILENT safety mode and enter power save
-        if (heartbeat_counter >= (started ? HEARTBEAT_IGNITION_CNT_ON : HEARTBEAT_IGNITION_CNT_OFF)) {
+        if ((heartbeat_counter >= HEARTBEAT_IGNITION_CNT_ON) &&
+            adas_hold_keep(started, is_car_safety_mode(safety_setup.current_safety_mode))) {
+          // fork: comma rebooting with the Ioniq 6 ADAS DRV muted (adas_hold.h): keep the car mode for the hold's
+          // standby frames, drop engagement.
+          if (safety.heartbeat_engaged || safety.heartbeat_engaged_mads) {
+            siren_countdown = 3U;
+          }
+          mpu_safety_open();
+          safety_heartbeat(false);
+          safety_heartbeat_mads(false);
+          mpu_safety_close();
+        } else if (heartbeat_counter >= (started ? HEARTBEAT_IGNITION_CNT_ON : HEARTBEAT_IGNITION_CNT_OFF)) {
           print("device hasn't sent a heartbeat for 0x");
           puth(heartbeat_counter);
           print(" seconds. Safety is set to SILENT mode.\n");
@@ -246,6 +259,8 @@ static void tick_handler(void) {
       if (ignition_can_cnt > 2U) {
         ignition_can = false;
       }
+
+      adas_hold_tick(started, is_car_safety_mode(safety_setup.current_safety_mode));
 
       // on to the next one
       uptime_cnt += 1U;
